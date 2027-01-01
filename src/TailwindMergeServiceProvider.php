@@ -14,10 +14,14 @@ class TailwindMergeServiceProvider extends BaseServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(TailwindMergeContract::class, static fn (): TailwindMerge => TailwindMerge::factory()
-            ->withConfiguration(config('tailwind-merge', []))
-            ->withCache(app('cache')->store()) // @phpstan-ignore-line
-            ->make());
+        $this->app->singleton(TailwindMergeContract::class, static function (): TailwindMerge {
+            $cache = app('cache');
+
+            return TailwindMerge::factory()
+                ->withConfiguration(config('tailwind-merge', []))
+                ->withCache(method_exists($cache, 'memo') ? $cache->memo() : $cache->store()) // @phpstan-ignore-line
+                ->make();
+        });
 
         $this->app->alias(TailwindMergeContract::class, 'tailwind-merge');
         $this->app->alias(TailwindMergeContract::class, TailwindMerge::class);
